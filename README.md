@@ -113,6 +113,8 @@ The agent depends on a persisted browser session.
 python main.py accept
 ```
 
+2. If LinkedIn redirects to login, the agent now waits (up to 5 minutes) so the browser does not close while you authenticate manually.
+3. After login, the script resumes automatically and saves session state to `storage/linkedin_state.json`.
 2. In the opened browser window, log into LinkedIn manually.
 3. After login, let the script continue/finish. Session state is saved to `storage/linkedin_state.json`.
 4. Future runs reuse this state.

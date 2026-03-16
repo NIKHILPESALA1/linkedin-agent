@@ -24,6 +24,7 @@ class ConnectionManager:
 
         try:
             await page.goto(INVITATIONS_PAGE_URL, wait_until="domcontentloaded")
+            await self._ensure_logged_in(page)
             await page.wait_for_timeout(2000)
 
             while True:
@@ -40,6 +41,21 @@ class ConnectionManager:
             return accepted_count
         finally:
             await page.close()
+
+    async def _ensure_logged_in(self, page) -> None:
+        """Keep browser open for manual login when LinkedIn redirects to auth pages."""
+        current_url = page.url.lower()
+        if "linkedin.com/login" in current_url or "linkedin.com/checkpoint" in current_url:
+            print(
+                "LinkedIn login required. Complete login in the opened browser window. "
+                "Waiting up to 5 minutes..."
+            )
+
+            await page.wait_for_url(
+                "**/mynetwork/invitation-manager/**",
+                timeout=300_000,
+            )
+            logger.info("Login detected. Continuing invitation processing.")
 
     async def _find_accept_button(self, page):
         for selector in ACCEPT_BUTTON_SELECTORS:
